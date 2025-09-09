@@ -1,0 +1,124 @@
+# In[1]:
+
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+sp_tracks = pd.read_csv('/kaggle/input/tracks/dataset.csv')
+sp_feature = pd.read_csv('/kaggle/input/sportifyfeatures/dataset2.csv')
+
+
+#checking null
+pd.isnull(sp_tracks).sum()
+
+pd.isnull(sp_feature).sum()
+
+
+#checking info
+sp_tracks.info()
+
+
+#checking info
+sp_feature.info()
+
+
+# finding 10 least popular songs in the spotify dataset
+a = sp_tracks.sort_values('popularity', ascending=True).head(10)
+a[['track_name', 'popularity']]
+
+
+#descriptive statistics of tracks
+sp_tracks.describe().transpose()
+
+
+#descriptive of feature
+sp_feature.describe().transpose()
+
+# finding 10 least popular songs in the spotify dataset
+a = sp_tracks.sort_values('popularity', ascending=True).head(10)
+a[['track_name', 'popularity']]
+
+
+# Finding top 10 popular songs in the Spotify dataset
+top_10 = sp_tracks[sp_tracks['popularity'] > 90].sort_values('popularity', ascending=False).head(10)
+top_10[['track_name', 'popularity', 'artists']]
+
+
+#Find the Name of the Artist Present in the 18th Row of the Dataset.
+sp_tracks[['artists']].iloc[18]
+
+
+#Convert the Duration of the Songs From Milliseconds to Seconds.
+sp_tracks['duration'] = sp_tracks['duration_ms'].apply (lambda x : round(x/1000))
+sp_tracks.drop('duration_ms', inplace = True, axis=1)
+sp_tracks.duration.head()
+
+
+# Select only numeric columns
+numeric_data = sp_tracks.select_dtypes(include=['number'])
+
+# Compute Pearson correlation matrix and drop NaN rows/columns
+td = numeric_data.corr(method='pearson').dropna(axis=0, how='any').dropna(axis=1, how='any')
+
+# Plot the heatmap
+plt.figure(figsize=(9, 5))
+hmap = sns.heatmap(td, annot=True, fmt='.1g', vmin=-1, vmax=1, center=0, cmap='Greens', linewidths=0.1, linecolor='black')
+hmap.set_title('Correlation HeatMap')
+hmap.set_xticklabels(hmap.get_xticklabels(), rotation=90)
+plt.tight_layout()
+plt.show()
+
+
+
+#Sample Only 4 Percent of the Whole Dataset.
+sample_sp=sp_tracks.sample(int(0.004*len(sp_tracks)))
+print(len(sample_sp))
+
+
+
+#Create a Regression Plot Between Loudness and Energy. Let’s Plot It  in the Form of a Regression Line.
+plt.figure(figsize=(8,4))
+sns.regplot(data=sample_sp, y='loudness', x='energy', color='#054907').set(title='Regression Plot - Loudness vs Energy Correlation')
+
+
+#Create a Regression Plot Between Popularity and Acousticness in the Form of a Regression Line.
+plt.figure(figsize=(8,4))
+sns.regplot(data=sample_sp, y='popularity', x='acousticness', color='#008000').set(title='Regression Plot - Popularity vs Acousticness Correlation')
+
+
+# If 'release_date' is a column, ensure it's in datetime format
+if 'release_date' in sp_tracks.columns:
+    sp_tracks['dates'] = pd.to_datetime(sp_tracks['release_date'], errors='coerce')  # Convert to datetime
+else:
+    sp_tracks.index.name = 'release_date'  # Set index name
+    sp_tracks['dates'] = pd.to_datetime(sp_tracks.index, errors='coerce')  # Convert index to datetime
+# Now extract the year
+sp_tracks['year'] = sp_tracks['dates'].dt.year
+sp_tracks.head()
+
+
+
+# Extracting the year directly from 'dates' column
+sp_tracks['year'] = sp_tracks['dates'].dt.year
+# Plotting the distribution of songs per year
+sns.displot(sp_tracks['year'], discrete=True, aspect=2, height=4, kind='hist', color='g').set(title='No of songs - per year')
+
+
+
+
+sns.set_style(style='darkgrid')
+plt.figure(figsize=(8, 4))
+# Sort by popularity and get top 5 tracks/artists
+Top = sp_feature.sort_values('popularity', ascending=False).head(5)
+# Plot the barplot using 'artist_name' as a proxy for genre
+sns.barplot(y='artist_name', x='popularity', data=Top).set(title='Top Artists by Popularity')
+plt.xlabel('Popularity')
+plt.ylabel('Artists')
+plt.show()
+
+
+
+
